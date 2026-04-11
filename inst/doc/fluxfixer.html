@@ -496,8 +496,8 @@ difference between sap flow probes. You can select the multiple methods
 at once during the automatic processing.</p>
 <p>Here are the more details of each variable column.</p>
 <ul>
-<li><p>Timestamp: A timestamp of class POSIXct or POSIXt, indicating the
-timings of the end of each measurement in local time. Any interval
+<li><p>Timestamp: A timestamp of class POSIXct or POSIXlt, indicating
+the timings of the end of each measurement in local time. Any interval
 (typically 15 to 60 min) is allowed, but the timestamps must be equally
 spaced and arranged chronologically.</p></li>
 <li><p><span class="math inline">\(\Delta T\)</span>: A numeric value of
@@ -534,42 +534,60 @@ processes, as the VPD typically controls the opening of plant stomata.
 In this case, you do not have to fill gaps in the time series
 previously.</p></li>
 <li><p>Other variables: Even when you select only the SP method, you
-need to add as many drivers that influence sap flow dynamics as possible
-in the input data frame to construct a more powerful random forest model
-for outlier detection and gap-filling processes. For example, if you
-want to post-process sap flow data observed in a deciduous forest, you
-are recommended to include a time series representing forest leaf
-amount, such as LAI (leaf area index).</p></li>
+should include as many drivers that influence sap flow dynamics as
+possible in the input data frame to construct a more powerful random
+forest model for outlier detection and gap-filling processes. For
+example, if you want to post-process sap flow data observed in a
+deciduous forest, you are recommended to include a time series
+representing forest leaf amount, such as LAI (leaf area index).</p></li>
 </ul>
 <p>You can also include columns that are unrelated to the
 post-processing, but be sure to indicate which variables are to be used
 in the random forest construction when you execute
 <code>run_fluxfixer()</code> by specifying
-<code>vctr_colname_feature</code>.</p>
+<code>vctr_colname_feature</code>. Note that if you do not specify the
+explanatory variable names in <code>vctr_colname_feature</code>, all of
+the columns excluding the columns specified in <code>colname_time</code>
+and <code>colname_target</code> are used for the construction. Under
+this case, if there are no other columns available, this function
+automatically add variables representing year, day of year, time of day
+(unit: hour), and cumulative number of day obtained from the timestamp
+column, as well as global solar radiation at the top of the atmosphere
+variable only when augment <code>lat</code>, <code>lon</code>, and
+<code>std_meridian</code> are provided.</p>
 </div>
 <div id="for-time-series-unrelated-to-thermal-dissipation-sap-flow" class="section level3">
 <h3>For time series unrelated to thermal dissipation sap flow</h3>
 <p>In this case, the input data frame is required to have the columns
 below.</p>
 <ul>
-<li><p>Timestamp: A timestamp of class POSIXct or POSIXt, indicating the
-timings of the end of each measurement in local time. Any interval is
-allowed, but the timestamps must be equally spaced and arranged
+<li><p>Timestamp: A timestamp of class POSIXct or POSIXlt, indicating
+the timings of the end of each measurement in local time. Any interval
+is allowed, but the timestamps must be equally spaced and arranged
 chronologically.</p></li>
 <li><p>Target variable: A numeric value of the variable you want to
 post-process. It is acceptable to include missing values, but the label
 representing the missing value must be unique such as
 <code>-9999</code>.</p></li>
-<li><p>Other variables: You need to add as many drivers that influence
-targeted variable dynamics as possible in the input data frame to
-construct a more powerful random forest model for outlier detection and
-gap-filling processes.</p></li>
+<li><p>Other variables: You should include as many drivers that
+influence targeted variable dynamics as possible in the input data frame
+to construct a more powerful random forest model for outlier detection
+and gap-filling processes.</p></li>
 </ul>
 <p>You can also include columns that are unrelated to the
 post-processing, but be sure to indicate which variables are to be used
 in the random forest construction when you execute
 <code>run_fluxfixer()</code> by specifying
-<code>vctr_colname_feature</code>.</p>
+<code>vctr_colname_feature</code>. Note that if you do not specify the
+explanatory variable names in <code>vctr_colname_feature</code>, all of
+the columns excluding the columns specified in <code>colname_time</code>
+and <code>colname_target</code> are used for the construction. Under
+this case, if there are no other columns available, this function
+automatically add variables representing year, day of year, time of day
+(unit: hour), and cumulative number of day obtained from the timestamp
+column, as well as global solar radiation at the top of the atmosphere
+variable only when augment <code>lat</code>, <code>lon</code>, and
+<code>std_meridian</code> are provided.</p>
 </div>
 </div>
 <div id="automatic-execution-of-all-processes" class="section level2">
@@ -866,10 +884,6 @@ including precipitation (<code>p</code>), global solar radiation
 deficit (<code>vpd</code>), horizontal wind speed (<code>ws</code>), and
 soil water content (<code>swc</code>). Using these drivers, you can
 construct a more precise random forest model.</p>
-<p>Note that if you do not specify the explanatory variable names in
-<code>vctr_colname_feature</code>, all of the columns excluding the
-column specified in <code>colname_label</code> are used for the
-construction.</p>
 <div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a><span class="do">## Conduct the random forest outlier removal</span></span>
 <span id="cb12-2"><a href="#cb12-2" tabindex="-1"></a>df_rf <span class="ot">&lt;-</span></span>
 <span id="cb12-3"><a href="#cb12-3" tabindex="-1"></a>  <span class="fu">remove_rf_outlier</span>(<span class="at">df =</span> df_all,</span>
